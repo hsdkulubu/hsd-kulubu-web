@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HSD Kulübü | Huawei Student Developers</title>
+  <meta name="description" content="HSD Kulübü: Fikrini getir, ekibini kur, projeni geliştir ve TEKNOFEST, TÜBİTAK gibi yarışmalarda yarış.">
+  <link rel="icon" type="image/png" href="assets/hsd-logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ÜST MENÜ -->
+  <header class="nav" id="top">
+    <div class="container nav__inner">
+      <a href="#top" class="nav__brand" aria-label="HSD ana sayfa">
+        <img src="assets/hsd-logo.png" alt="HSD - Huawei Student Developers" class="logo logo--nav">
+      </a>
+      <button class="nav__toggle" aria-label="Menüyü aç" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav__links">
+        <a href="#hakkimizda">Hakkımızda</a>
+        <a href="#nasil">Nasıl Çalışıyoruz</a>
+        <a href="#ekipler">Ekipler</a>
+        <a href="#yarismalar">Yarışmalar</a>
+        <a href="#projeler">Projeler</a>
+        <a href="#sss">SSS</a>
+        <a href="#basvuru" class="btn btn--red btn--sm">Projeni Getir</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- GİRİŞ -->
+  <section class="hero">
+    <div class="hero__grid" aria-hidden="true"></div>
+    <div class="container hero__inner">
+      <div class="hero__text">
+        <p class="eyebrow"><span class="br">&lt;</span> öğrenci geliştirici topluluğu <span class="br">/&gt;</span></p>
+        <h1>Fikrini getir.<br>Birlikte <span class="red">geliştirelim</span>,<br>birlikte <span class="red">yarışalım.</span></h1>
+        <p class="lead">
+          HSD Kulübü'nde bölümün ne olursa olsun projeni getirebilirsin. Teknik ekibimiz ve proje ekibimizle
+          fikrini gerçeğe dönüştürüyor, <strong>TEKNOFEST</strong>, <strong>TÜBİTAK</strong> ve benzeri yarışmalara birlikte hazırlanıyoruz.
+        </p>
+        <div class="hero__cta">
+          <a href="#basvuru" class="btn btn--red">Projeni Getir</a>
+          <a href="#nasil" class="btn btn--ghost">Nasıl çalışıyoruz?</a>
+        </div>
+      </div>
+
+      <div class="terminal" aria-label="Kulüp terminali">
+        <div class="terminal__bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="terminal__title">hsd@kulup:~</span>
+        </div>
+        <pre class="terminal__body"><code id="typed"></code><span class="cursor">▍</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAYILAR -->
+  <section class="stats">
+    <div class="container stats__inner">
+      <!-- Sayıları data-count değerlerinden güncelleyebilirsiniz -->
+      <div class="stat"><span class="stat__num" data-count="2">2</span><span class="stat__label">Ekip<br><small>Teknik &amp; Proje</small></span></div>
+      <div class="stat"><span class="stat__num" data-count="12" data-suffix="+">12+</span><span class="stat__label">Yazılımcı<br><small>teknik ekipte</small></span></div>
+      <div class="stat"><span class="stat__num" data-text="∞">∞</span><span class="stat__label">Bölüm<br><small>her bölüme açık</small></span></div>
+      <div class="stat"><span class="stat__num" data-text="🏆">🏆</span><span class="stat__label">Hedef<br><small>TEKNOFEST &amp; TÜBİTAK</small></span></div>
+    </div>
+  </section>
+
+  <!-- HAKKIMIZDA -->
+  <section class="section" id="hakkimizda">
+    <div class="container two-col">
+      <div>
+        <p class="eyebrow"><span class="br">&lt;</span> hakkımızda <span class="br">/&gt;</span></p>
+        <h2>Biz kimiz?</h2>
+        <p>
+          HSD (Huawei Student Developers), teknolojiye ilgi duyan öğrencileri bir araya getiren bir geliştirici topluluğudur.
+          Kulübümüzde amaç basit: <strong>fikirleri kâğıtta bırakmamak</strong>.
+        </p>
+        <p>
+          Mühendislikten tıbba, işletmeden tasarıma kadar hangi bölümden gelirsen gel, aklındaki projeyi bize getirebilirsin.
+          Proje ekibimiz fikrini şekillendirir, teknik ekibimiz geliştirir ve projeyi birlikte yarışmalara taşırız.
+        </p>
+      </div>
+      <ul class="values">
+        <li><span class="values__icon">{ }</span><div><h3>Disiplinler arası</h3><p>Her bölümden fikre açığız. İyi bir proje farklı bakış açılarından doğar.</p></div></li>
+        <li><span class="values__icon">&lt;/&gt;</span><div><h3>Gerçek geliştirme</h3><p>Fikirler sunumda kalmaz; çalışan prototiplere dönüşür.</p></div></li>
+        <li><span class="values__icon">🏆</span><div><h3>Yarışma odaklı</h3><p>Projeleri TEKNOFEST, TÜBİTAK ve benzeri yarışmalara hazırlarız.</p></div></li>
+        <li><span class="values__icon">∑</span><div><h3>Birlikte öğrenme</h3><p>Ekipte çalışırken herkes yeni bir şey öğrenir ve öğretir.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- NASIL ÇALIŞIYORUZ -->
+  <section class="section section--soft" id="nasil">
+    <div class="container">
+      <p class="eyebrow center"><span class="br">&lt;</span> süreç <span class="br">/&gt;</span></p>
+      <h2 class="center">Fikirden yarışmaya 5 adım</h2>
+      <ol class="pipeline">
+        <li class="step">
+          <span class="step__no">01</span>
+          <h3>Fikrini getir</h3>
+          <p>Hangi bölümden olursan ol, projeni ya da fikrini başvuru formuyla bize ilet.</p>
+          <code>git init fikir</code>
+        </li>
+        <li class="step">
+          <span class="step__no">02</span>
+          <h3>Değerlendirme</h3>
+          <p>Proje ekibi fikri dinler, kapsamını çıkarır ve uygun yarışmaları belirler.</p>
+          <code>plan --scope</code>
+        </li>
+        <li class="step">
+          <span class="step__no">03</span>
+          <h3>Ekip kurulumu</h3>
+          <p>Projeye uygun yazılımcılar ve proje üyeleriyle sana bir çalışma ekibi oluşturulur.</p>
+          <code>team.add(dev)</code>
+        </li>
+        <li class="step">
+          <span class="step__no">04</span>
+          <h3>Geliştirme</h3>
+          <p>Teknik ekip geliştirir, proje ekibi raporu, takvimi ve sunumu yönetir.</p>
+          <code>npm run build</code>
+        </li>
+        <li class="step">
+          <span class="step__no">05</span>
+          <h3>Yarışma</h3>
+          <p>Hazır proje TEKNOFEST, TÜBİTAK gibi yarışmalara başvurur ve sahneye çıkar.</p>
+          <code>deploy --yarisma</code>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- EKİPLER -->
+  <section class="section" id="ekipler">
+    <div class="container">
+      <p class="eyebrow center"><span class="br">&lt;</span> ekiplerimiz <span class="br">/&gt;</span></p>
+      <h2 class="center">İki ekip, tek hedef</h2>
+      <div class="teams">
+        <article class="team team--dark">
+          <div class="team__head">
+            <span class="team__tag">&lt;teknik /&gt;</span>
+            <h3>Teknik Ekip</h3>
+          </div>
+          <p>Projelerin kodunu yazan, prototipini çıkaran ve test eden ekip. Yazılımcılarımız farklı alanlarda uzmanlaşarak projeye göre görev alır.</p>
+          <ul class="chips">
+            <li>Web</li><li>Mobil</li><li>Yapay Zekâ</li><li>Gömülü Sistemler</li><li>Veri Analizi</li><li>Bulut</li>
+          </ul>
+        </article>
+        <article class="team">
+          <div class="team__head">
+            <span class="team__tag">&lt;proje /&gt;</span>
+            <h3>Proje Ekibi</h3>
+          </div>
+          <p>Fikirleri değerlendiren, yarışma takvimini takip eden, raporları ve sunumları hazırlayan ekip. Projeyi baştan sona yönetir.</p>
+          <ul class="chips">
+            <li>Fikir Analizi</li><li>Raporlama</li><li>Sunum</li><li>Takvim</li><li>Başvuru</li><li>Tasarım</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- YARIŞMALAR -->
+  <section class="section section--dark" id="yarismalar">
+    <div class="container">
+      <p class="eyebrow center"><span class="br">&lt;</span> yarışmalar <span class="br">/&gt;</span></p>
+      <h2 class="center">Hedeflediğimiz yarışmalar</h2>
+      <div class="comps">
+        <article class="comp">
+          <h3>TEKNOFEST</h3>
+          <p>Türkiye'nin en büyük teknoloji festivali. Yapay zekâ, akıllı ulaşım, sağlık, eğitim teknolojileri gibi onlarca kategori.</p>
+        </article>
+        <article class="comp">
+          <h3>TÜBİTAK 2204</h3>
+          <p>Lise öğrencilerine yönelik araştırma projeleri yarışması; mentorluk ve rehberlik için ideal.</p>
+        </article>
+        <article class="comp">
+          <h3>TÜBİTAK 2209</h3>
+          <p>Üniversite öğrencilerinin araştırma projelerine destek programı. Fikrini akademik projeye dönüştür.</p>
+        </article>
+        <article class="comp">
+          <h3>Huawei ICT Competition</h3>
+          <p>Huawei'nin öğrencilere yönelik uluslararası BİT yarışması: ağ, bulut, yapay zekâ ve inovasyon kategorileri.</p>
+        </article>
+        <article class="comp">
+          <h3>Hackathonlar</h3>
+          <p>Kısa sürede çalışan bir ürün çıkarmak için ekip olarak katıldığımız hackathon ve ideathonlar.</p>
+        </article>
+        <article class="comp comp--more">
+          <h3>+ Daha fazlası</h3>
+          <p>Projenin alanına göre ulusal ve uluslararası diğer yarışmaları birlikte araştırıyoruz.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- YARIŞMA EŞLEŞTİRİCİ -->
+  <section class="section section--soft" id="eslestir">
+    <div class="container narrow">
+      <p class="eyebrow center"><span class="br">&lt;</span> mini araç <span class="br">/&gt;</span></p>
+      <h2 class="center">Projen hangi yarışmaya uygun?</h2>
+      <p class="center muted">Üç soruyu cevapla, sana uygun yarışmaları önerelim.</p>
+      <form class="matcher" id="matcher">
+        <fieldset>
+          <legend>1. Eğitim seviyen</legend>
+          <label><input type="radio" name="level" value="lise" required> Lise</label>
+          <label><input type="radio" name="level" value="universite"> Üniversite</label>
+        </fieldset>
+        <fieldset>
+          <legend>2. Projenin alanı</legend>
+          <label><input type="radio" name="area" value="yazilim" required> Yazılım / Yapay Zekâ</label>
+          <label><input type="radio" name="area" value="donanim"> Donanım / Robotik</label>
+          <label><input type="radio" name="area" value="sosyal"> Sağlık / Eğitim / Sosyal</label>
+          <label><input type="radio" name="area" value="ag"> Ağ / Bulut</label>
+        </fieldset>
+        <fieldset>
+          <legend>3. Projen hangi aşamada?</legend>
+          <label><input type="radio" name="stage" value="fikir" required> Sadece fikir</label>
+          <label><input type="radio" name="stage" value="prototip"> Prototip var</label>
+        </fieldset>
+        <button type="submit" class="btn btn--red">Önerileri göster</button>
+        <div class="matcher__result" id="matcherResult" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- PROJELER -->
+  <section class="section" id="projeler">
+    <div class="container">
+      <p class="eyebrow center"><span class="br">&lt;</span> projeler <span class="br">/&gt;</span></p>
+      <h2 class="center">Kulüpte neler yapılıyor?</h2>
+      <p class="center muted">Projelerimiz burada listelenecek. Aşağıdaki kartlar örnek şablondur; kulübün gerçek projeleriyle değiştirilecek.</p>
+      <div class="filters" role="tablist">
+        <button class="filter is-active" data-filter="all">Tümü</button>
+        <button class="filter" data-filter="yazilim">Yazılım</button>
+        <button class="filter" data-filter="donanim">Donanım</button>
+        <button class="filter" data-filter="sosyal">Sosyal Fayda</button>
+      </div>
+      <div class="projects" id="projects">
+        <article class="project" data-cat="yazilim">
+          <span class="project__status status--dev">Geliştiriliyor</span>
+          <h3>Örnek Proje: Yapay Zekâ Asistanı</h3>
+          <p>Proje açıklaması buraya gelecek. Hangi problemi çözdüğü ve nasıl çalıştığı kısaca anlatılır.</p>
+          <div class="project__meta"><span>Hedef: TEKNOFEST</span></div>
+        </article>
+        <article class="project" data-cat="donanim">
+          <span class="project__status status--idea">Fikir Aşaması</span>
+          <h3>Örnek Proje: Akıllı Sensör Sistemi</h3>
+          <p>Proje açıklaması buraya gelecek. Hangi problemi çözdüğü ve nasıl çalıştığı kısaca anlatılır.</p>
+          <div class="project__meta"><span>Hedef: TÜBİTAK</span></div>
+        </article>
+        <article class="project" data-cat="sosyal">
+          <span class="project__status status--done">Yarışmaya Katıldı</span>
+          <h3>Örnek Proje: Erişilebilir Eğitim Uygulaması</h3>
+          <p>Proje açıklaması buraya gelecek. Hangi problemi çözdüğü ve nasıl çalıştığı kısaca anlatılır.</p>
+          <div class="project__meta"><span>Hedef: Hackathon</span></div>
+        </article>
+        <article class="project project--add" data-cat="all">
+          <span class="project__plus">+</span>
+          <h3>Sıradaki proje senin olabilir</h3>
+          <p>Fikrini getir, burada senin projen yer alsın.</p>
+          <a href="#basvuru" class="btn btn--red btn--sm">Projeni Getir</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SSS -->
+  <section class="section section--soft" id="sss">
+    <div class="container narrow">
+      <p class="eyebrow center"><span class="br">&lt;</span> sss <span class="br">/&gt;</span></p>
+      <h2 class="center">Sık sorulan sorular</h2>
+      <div class="faq">
+        <details>
+          <summary>Yazılım bilmiyorum, yine de proje getirebilir miyim?</summary>
+          <p>Kesinlikle. Fikri sen getirirsin, kodlama kısmında teknik ekibimiz yanında olur. Bölümün ve bilgi seviyen fark etmez.</p>
+        </details>
+        <details>
+          <summary>Hangi bölümlerden öğrenciler katılabilir?</summary>
+          <p>Tüm bölümler. Sağlık, eğitim, işletme, tasarım gibi alanlardan gelen fikirler genellikle en özgün projelere dönüşüyor.</p>
+        </details>
+        <details>
+          <summary>Projem bana mı ait olur?</summary>
+          <p>Evet. Fikir sahibi olarak projenin ekibinde yer alırsın; yarışmalara da birlikte başvururuz.</p>
+        </details>
+        <details>
+          <summary>Teknik ekibe nasıl katılabilirim?</summary>
+          <p>Başvuru formunda "Ekibe katılmak istiyorum" seçeneğini işaretle; ilgi alanlarını yaz, seninle iletişime geçelim.</p>
+        </details>
+        <details>
+          <summary>Kulübe katılmak ücretli mi?</summary>
+          <p>Hayır, kulüp etkinlikleri ve proje çalışmaları ücretsizdir.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAŞVURU -->
+  <section class="section" id="basvuru">
+    <div class="container two-col two-col--form">
+      <div>
+        <p class="eyebrow"><span class="br">&lt;</span> başvuru <span class="br">/&gt;</span></p>
+        <h2>Projeni getir ya da ekibe katıl</h2>
+        <p>Formu doldur, proje ekibimiz seninle iletişime geçsin. Fikrinin ne kadar hazır olduğu önemli değil; bir cümlelik bir fikir bile başlamak için yeter.</p>
+        <div class="code-card">
+<pre><code><span class="k">const</span> sen = {
+  bolum: <span class="s">"fark etmez"</span>,
+  fikir: <span class="s">"var"</span>,
+  hedef: <span class="s">"yarışma"</span>
+};
+<span class="k">hsd</span>.<span class="f">birlikteGelistir</span>(sen);</code></pre>
+        </div>
+      </div>
+      <form class="apply" id="applyForm">
+        <div class="apply__type">
+          <label><input type="radio" name="tur" value="proje" checked> Proje getiriyorum</label>
+          <label><input type="radio" name="tur" value="ekip"> Ekibe katılmak istiyorum</label>
+        </div>
+        <label>Ad Soyad<input type="text" name="ad" required autocomplete="name"></label>
+        <label>Bölüm<input type="text" name="bolum" required placeholder="Örn. Bilgisayar Mühendisliği, Hemşirelik..."></label>
+        <label>E-posta<input type="email" name="eposta" required autocomplete="email"></label>
+        <label>Proje fikrin / ilgi alanların<textarea name="mesaj" rows="4" required placeholder="Kısaca anlat..."></textarea></label>
+        <button type="submit" class="btn btn--red btn--block">Gönder</button>
+        <p class="apply__note" id="applyNote" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ALT BİLGİ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <div class="logo-plate">
+          <img src="assets/hsd-logo.png" alt="HSD - Huawei Student Developers" class="logo logo--footer">
+        </div>
+        <p>Fikrini getir, birlikte geliştirelim, birlikte yarışalım.</p>
+      </div>
+      <nav class="footer__links">
+        <a href="#hakkimizda">Hakkımızda</a>
+        <a href="#ekipler">Ekipler</a>
+        <a href="#yarismalar">Yarışmalar</a>
+        <a href="#projeler">Projeler</a>
+        <a href="#basvuru">Başvuru</a>
+      </nav>
+    </div>
+    <div class="container footer__bottom">
+      <span>© <span id="year"></span> HSD Kulübü</span>
+      <span class="mono">&lt;/&gt; ile geliştirildi</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
