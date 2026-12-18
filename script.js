@@ -259,35 +259,60 @@ applyForm.addEventListener("submit", (e) => {
 // ---------- Yıl ----------
 document.getElementById("year").textContent = new Date().getFullYear();
 
-// ---------- Açılış jeneriği ----------
+// ---------- Açılış jeneriği (sinematik) ----------
 (function () {
   const root = document.documentElement;
   const intro = document.getElementById("intro");
   if (!intro || !root.classList.contains("intro-on")) return;
 
-  // TV karıncalanması: düşük çözünürlükte gürültü, büyütülerek çizilir
+  // VHS paraziti: düşük çözünürlükte üretilip ekrana büyütülür
   const cvs = document.getElementById("introNoise");
   const ctx = cvs.getContext("2d");
-  const W = 200, H = 120;
+  const W = 240, H = Math.round(240 * (innerHeight / innerWidth)) || 135;
   cvs.width = W; cvs.height = H;
   const img = ctx.createImageData(W, H);
   const buf = new Uint32Array(img.data.buffer);
-  let rafId, roll = 0;
-  function noise() {
-    roll = (roll + 3) % H;
-    for (let i = 0; i < buf.length; i++) {
-      const y = (i / W) | 0;
-      let v = (Math.random() * 255) | 0;
-      if (Math.abs(y - roll) < 6) v = Math.min(255, v + 70); // kayan parlak bant
-      buf[i] = (255 << 24) | (v << 16) | (v << 8) | v;
+  let level = 1;          // parazit parlaklığı (0-1)
+  let roll = 0, rafId, running = true;
+
+  function frame() {
+    if (!running) return;
+    roll = (roll + 1.6) % (H + 40);
+    const tearRow = Math.random() < 0.25 ? (Math.random() * H) | 0 : -1;
+    const tearH = 3 + ((Math.random() * 10) | 0);
+    for (let y = 0; y < H; y++) {
+      const band = Math.max(0, 1 - Math.abs(y - roll + 20) / 14) * 90;
+      const tear = tearRow >= 0 && y >= tearRow && y < tearRow + tearH;
+      const shift = tear ? ((Math.random() * 40) | 0) - 20 : 0;
+      const rowBias = (Math.random() * 30) | 0;
+      for (let x = 0; x < W; x++) {
+        let v = Math.random() * 200 + rowBias + band;
+        if (tear) v = v * 0.5 + 110;
+        v = Math.min(255, v * level) | 0;
+        // hafif renk sapması (VHS)
+        const r = Math.min(255, v + (x % 3 === 0 ? 14 : 0));
+        const b = Math.min(255, v + (x % 3 === 2 ? 16 : 0));
+        const xi = (x + shift + W) % W;
+        buf[y * W + xi] = (255 << 24) | (b << 16) | (v << 8) | r;
+      }
     }
     ctx.putImageData(img, 0, 0);
-    rafId = requestAnimationFrame(noise);
+    rafId = requestAnimationFrame(frame);
   }
-  noise();
+  frame();
+
+  // VHS zaman kodu
+  const tc = document.getElementById("introTc");
+  const t0 = performance.now();
+  const tcTimer = setInterval(() => {
+    const ms = performance.now() - t0;
+    const f = Math.floor((ms % 1000) / 40), s = Math.floor(ms / 1000);
+    tc.textContent = `00:00:${String(s).padStart(2, "0")}:${String(f).padStart(2, "0")}`;
+  }, 40);
 
   const timers = [];
   const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  const glitch = (dur) => { intro.classList.add("glitch"); at(dur, () => intro.classList.remove("glitch")); };
   let finished = false;
 
   function finish() {
@@ -295,19 +320,25 @@ document.getElementById("year").textContent = new Date().getFullYear();
     finished = true;
     timers.forEach(clearTimeout);
     try { localStorage.setItem("hsd-intro-seen", "1"); } catch (e) {}
-    intro.classList.add("is-done");
+    intro.classList.add("is-end", "is-done");
     setTimeout(() => {
-      cancelAnimationFrame(rafId);
+      running = false; cancelAnimationFrame(rafId); clearInterval(tcTimer);
       root.classList.remove("intro-on");
       intro.remove();
-    }, 700);
+    }, 950);
   }
 
-  at(1300, () => intro.classList.add("is-present"));   // "MBB sunar"
-  at(3300, () => intro.classList.add("is-off"));       // TV kapanır
-  at(3700, () => intro.classList.add("is-logo"));      // beyaz ekran açılır, logo gelir
-  at(4400, () => cancelAnimationFrame(rafId));
-  at(6200, finish);
+  // Kurgu
+  at(500, () => glitch(90));
+  at(1100, () => glitch(140));
+  at(1500, () => { level = 0.32; intro.classList.add("is-present"); glitch(180); });
+  at(2300, () => glitch(80));
+  at(2900, () => glitch(120));
+  at(3150, () => glitch(60));
+  at(3700, () => intro.classList.add("is-off"));          // TV kapanır
+  at(4350, () => { running = false; intro.classList.add("is-logo"); }); // ışık açılır, logo gelir
+  at(7000, () => intro.classList.add("is-end"));          // şeritler açılır
+  at(7400, finish);
 
   document.getElementById("introSkip").addEventListener("click", finish);
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") finish(); });
