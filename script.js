@@ -36,44 +36,130 @@ const activeObs = new IntersectionObserver((entries) => {
 }, { rootMargin: "-45% 0px -50% 0px" });
 sections.forEach((s) => activeObs.observe(s));
 
-// ---------- Terminal yazma animasyonu ----------
-const lines = [
-  { t: "$ hsd fikir --yeni", c: "p" },
-  { t: "> Bölüm: fark etmez ✓", c: "ok" },
-  { t: "> Proje ekibi fikri inceliyor...", c: "dim" },
-  { t: "$ hsd ekip --kur", c: "p" },
-  { t: "> Teknik ekipten yazılımcılar eklendi ✓", c: "ok" },
-  { t: "$ hsd gelistir --prototip", c: "p" },
-  { t: "> Derleniyor ████████████ 100%", c: "dim" },
-  { t: "$ hsd yarisma --hedef TEKNOFEST,TUBITAK", c: "p" },
-  { t: "> Başvuru hazır. Bol şans! 🚀", c: "ok" },
-];
+// ---------- Etkileşimli terminal ----------
 const typed = document.getElementById("typed");
+const termBody = document.getElementById("termBody");
+const termForm = document.getElementById("termForm");
+const termInput = document.getElementById("termInput");
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function esc(s) { return s.replace(/[&<>]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m])); }
 
-function renderAll() {
-  typed.innerHTML = lines.map((l) => `<span class="${l.c}">${esc(l.t)}</span>`).join("\n");
+const intro = [
+  { t: "$ hsd fikir --yeni", c: "p" },
+  { t: "✓ Bölüm: fark etmez", c: "ok" },
+  { t: "$ hsd ekip --kur", c: "p" },
+  { t: "✓ 14 yazılımcı hazır (web · oyun · mobil)", c: "ok" },
+  { t: "$ hsd yarisma --hedef TEKNOFEST,TUBITAK", c: "p" },
+  { t: "✓ Başvuru hazır. Bol şans! 🚀", c: "ok" },
+  { t: "", c: "dim" },
+  { t: "Bu terminal gerçek, bir komut yaz ya da aşağıdan seç 👇", c: "dim" },
+];
+
+function print(lines) {
+  typed.insertAdjacentHTML("beforeend", lines.map((l) => `<span class="${l.c || ""}">${l.html || esc(l.t)}</span>`).join("\n") + "\n");
+  termBody.scrollTop = termBody.scrollHeight;
 }
 
-async function typeLines() {
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  while (true) {
-    let html = "";
-    for (const l of lines) {
-      for (let i = 1; i <= l.t.length; i++) {
-        typed.innerHTML = html + `<span class="${l.c}">${esc(l.t.slice(0, i))}</span>`;
-        await sleep(l.c === "p" ? 38 : 14);
-      }
-      html += `<span class="${l.c}">${esc(l.t)}</span>\n`;
-      typed.innerHTML = html;
-      await sleep(l.c === "p" ? 260 : 420);
-    }
-    await sleep(3500);
-  }
+const commands = {
+  yardim: () => [
+    { t: "Kullanılabilir komutlar:", c: "w" },
+    { t: "  ekipler      teknik ve proje ekiplerimiz", c: "dim" },
+    { t: "  yarismalar   hedeflediğimiz yarışmalar", c: "dim" },
+    { t: "  surec        fikirden yarışmaya 5 adım", c: "dim" },
+    { t: "  iletisim     bize nasıl ulaşırsın", c: "dim" },
+    { t: "  basvur       başvuru formuna git", c: "dim" },
+    { t: "  neden        neden HSD?", c: "dim" },
+    { t: "  temizle      ekranı temizle", c: "dim" },
+  ],
+  ekipler: () => [
+    { t: "teknik/", c: "w" },
+    { t: "  ├── web/      web siteleri ve uygulamalar", c: "ok" },
+    { t: "  ├── oyun/     oyun prototipleri, game jam", c: "ok" },
+    { t: "  └── mobil/    Android & iOS uygulamaları", c: "ok" },
+    { t: "proje/", c: "w" },
+    { t: "  └── fikir analizi · takvim · rapor · sunum", c: "ok" },
+    { t: "→ toplam 14 yazılımcı", c: "dim" },
+  ],
+  yarismalar: () => [
+    { t: "[1] TEKNOFEST", c: "ok" },
+    { t: "[2] TÜBİTAK 2204 (lise)", c: "ok" },
+    { t: "[3] TÜBİTAK 2209 (üniversite)", c: "ok" },
+    { t: "[4] Huawei ICT Competition", c: "ok" },
+    { t: "[5] Hackathon & Game Jam", c: "ok" },
+    { t: "→ hangisi sana uygun? 'eslestir' yaz", c: "dim" },
+  ],
+  surec: () => [
+    { t: "01 fikrini getir → 02 değerlendirme → 03 ekip kurulumu", c: "ok" },
+    { t: "→ 04 geliştirme → 05 yarışma 🏆", c: "ok" },
+  ],
+  iletisim: () => [
+    { t: "telefon   0532 238 32 11", c: "ok" },
+    { html: 'whatsapp  <a href="https://wa.me/905322383211" target="_blank" rel="noopener">wa.me/905322383211</a>', c: "ok" },
+    { t: "→ ya da 'basvur' yazıp formu doldur", c: "dim" },
+  ],
+  basvur: () => { setTimeout(() => document.getElementById("basvuru").scrollIntoView({ behavior: reduce ? "auto" : "smooth" }), 500); return [{ t: "Başvuru formuna yönlendiriliyorsun...", c: "ok" }]; },
+  eslestir: () => { setTimeout(() => document.getElementById("eslestir").scrollIntoView({ behavior: reduce ? "auto" : "smooth" }), 500); return [{ t: "Yarışma eşleştiriciye gidiliyor...", c: "ok" }]; },
+  neden: () => [
+    { t: "Çünkü en iyi fikirler farklı bölümlerin buluştuğu yerde doğar.", c: "ok" },
+    { t: "Sen fikri getir, gerisini birlikte yaparız. 🤝", c: "ok" },
+  ],
+  sudo: () => [{ t: "Bu kulüpte herkes eşit, sudo'ya gerek yok 😄", c: "dim" }],
+};
+const aliases = { help: "yardim", "?": "yardim", clear: "temizle", ekip: "ekipler", yarisma: "yarismalar", iletisim: "iletisim", basvuru: "basvur", hsd: "neden", ls: "ekipler", contact: "iletisim" };
+
+function normalize(s) {
+  return s.trim().toLocaleLowerCase("tr").replace(/^hsd\s+/, "")
+    .replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").split(/\s+/)[0];
 }
-reduce ? renderAll() : typeLines();
+
+let busy = true;
+function run(raw) {
+  if (busy) return;
+  const cmd = normalize(raw);
+  print([{ html: `<span class="ps">hsd ~ $</span> ${esc(raw.trim())}`, c: "" }]);
+  if (!cmd) return;
+  const key = aliases[cmd] || cmd;
+  if (key === "temizle") { typed.innerHTML = ""; return; }
+  const fn = commands[key];
+  print(fn ? fn() : [{ t: `'${cmd}' komutu bulunamadı. 'yardim' yazmayı dene.`, c: "err" }]);
+}
+
+termForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  run(termInput.value);
+  termInput.value = "";
+});
+document.querySelectorAll(".terminal__chips button").forEach((b) =>
+  b.addEventListener("click", async () => {
+    if (busy) return;
+    busy = true;
+    termInput.value = "";
+    for (const ch of b.dataset.cmd) { termInput.value += ch; await sleep(reduce ? 0 : 35); }
+    busy = false;
+    run(termInput.value);
+    termInput.value = "";
+  })
+);
+termBody.addEventListener("click", (e) => { if (!e.target.closest("a")) termInput.focus({ preventScroll: true }); });
+
+async function typeIntro() {
+  if (reduce) { print(intro); busy = false; return; }
+  for (const l of intro) {
+    const span = document.createElement("span");
+    span.className = l.c;
+    typed.appendChild(span);
+    for (let i = 1; i <= l.t.length; i++) {
+      span.textContent = l.t.slice(0, i);
+      await sleep(l.c === "p" ? 32 : 12);
+    }
+    typed.appendChild(document.createTextNode("\n"));
+    await sleep(l.c === "p" ? 220 : 320);
+  }
+  busy = false;
+}
+typeIntro();
 
 // ---------- Sayaçlar ----------
 const counters = document.querySelectorAll(".stat__num[data-count]");

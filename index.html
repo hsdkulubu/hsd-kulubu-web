@@ -85,7 +85,21 @@
             <span class="dot"></span><span class="dot"></span><span class="dot"></span>
             <span class="terminal__title">hsd@kulup: ~/projeler</span>
           </div>
-          <pre class="terminal__body"><code id="typed"></code><span class="cursor">▍</span></pre>
+          <div class="terminal__body" id="termBody">
+            <pre><code id="typed"></code></pre>
+            <form class="term-input" id="termForm" autocomplete="off">
+              <span class="term-input__ps">hsd ~ $</span>
+              <input id="termInput" aria-label="Terminal komutu" placeholder="bir komut yaz… (yardim)" spellcheck="false" autocapitalize="off">
+            </form>
+          </div>
+          <div class="terminal__chips" aria-label="Hazır komutlar">
+            <span class="terminal__hint">Dene:</span>
+            <button type="button" data-cmd="ekipler">ekipler</button>
+            <button type="button" data-cmd="yarismalar">yarismalar</button>
+            <button type="button" data-cmd="surec">surec</button>
+            <button type="button" data-cmd="iletisim">iletisim</button>
+            <button type="button" data-cmd="basvur">basvur</button>
+          </div>
         </div>
         <div class="float-card float-card--a">
           <span class="float-card__icon"><svg class="ic"><use href="#i-users"/></svg></span>
