@@ -97,7 +97,7 @@ const countObs = new IntersectionObserver((entries, obs) => {
 counters.forEach((c) => countObs.observe(c));
 
 // ---------- Kaydırınca beliren öğeler ----------
-const revealTargets = document.querySelectorAll(".section h2, .values li, .step, .team, .comp, .project, .faq details, .matcher, .apply, .code-card");
+const revealTargets = document.querySelectorAll(".section__head, .bento__card, .step, .team, .comp, .project, .faq details, .matcher, .apply, .contact, .matcher-intro, .faq-wrap > div:first-child, .apply-intro > h2");
 revealTargets.forEach((el) => el.classList.add("reveal"));
 const revealObs = new IntersectionObserver((entries, obs) => {
   entries.forEach((e) => {
@@ -136,7 +136,7 @@ matcher.addEventListener("submit", (e) => {
     <h4>Sana uygun olabilecek yarışmalar:</h4>
     <ul>${unique.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
     <p class="muted" style="margin-top:.75rem;font-size:.9rem">Kesin karar için proje ekibimizle görüş. Başvuru tarihleri her yıl değişebilir.</p>
-    <a href="#basvuru" class="btn btn--red btn--sm" style="margin-top:1rem">Projemi getir</a>`;
+    <a href="#basvuru" class="btn btn--red btn--sm" style="margin-top:1rem">Projemi getir →</a>`;
 });
 
 // ---------- Proje filtreleri ----------
