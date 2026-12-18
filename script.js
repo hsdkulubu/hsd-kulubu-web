@@ -265,41 +265,108 @@ document.getElementById("year").textContent = new Date().getFullYear();
   const intro = document.getElementById("intro");
   if (!intro || !root.classList.contains("intro-on")) return;
 
-  // VHS paraziti: düşük çözünürlükte üretilip ekrana büyütülür
+  // VHS / CRT paraziti: WebGL ile tam çözünürlükte (desteklenmezse 2D yedek)
   const cvs = document.getElementById("introNoise");
-  const ctx = cvs.getContext("2d");
-  const W = 240, H = Math.round(240 * (innerHeight / innerWidth)) || 135;
-  cvs.width = W; cvs.height = H;
-  const img = ctx.createImageData(W, H);
-  const buf = new Uint32Array(img.data.buffer);
-  let level = 1;          // parazit parlaklığı (0-1)
-  let roll = 0, rafId, running = true;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let level = 1;           // parazit parlaklığı (0-1)
+  let rafId, running = true;
+  const tStart = performance.now();
 
-  function frame() {
-    if (!running) return;
-    roll = (roll + 1.6) % (H + 40);
-    const tearRow = Math.random() < 0.25 ? (Math.random() * H) | 0 : -1;
-    const tearH = 3 + ((Math.random() * 10) | 0);
-    for (let y = 0; y < H; y++) {
-      const band = Math.max(0, 1 - Math.abs(y - roll + 20) / 14) * 90;
-      const tear = tearRow >= 0 && y >= tearRow && y < tearRow + tearH;
-      const shift = tear ? ((Math.random() * 40) | 0) - 20 : 0;
-      const rowBias = (Math.random() * 30) | 0;
-      for (let x = 0; x < W; x++) {
-        let v = Math.random() * 200 + rowBias + band;
-        if (tear) v = v * 0.5 + 110;
-        v = Math.min(255, v * level) | 0;
-        // hafif renk sapması (VHS)
-        const r = Math.min(255, v + (x % 3 === 0 ? 14 : 0));
-        const b = Math.min(255, v + (x % 3 === 2 ? 16 : 0));
-        const xi = (x + shift + W) % W;
-        buf[y * W + xi] = (255 << 24) | (b << 16) | (v << 8) | r;
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-    rafId = requestAnimationFrame(frame);
+  function fit() {
+    cvs.width = Math.round(innerWidth * dpr);
+    cvs.height = Math.round(innerHeight * dpr);
   }
-  frame();
+  fit();
+  window.addEventListener("resize", fit);
+
+  const gl = cvs.getContext("webgl", { antialias: false, premultipliedAlpha: false }) || cvs.getContext("experimental-webgl");
+  if (gl) {
+    const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+    const fs = `
+precision highp float;
+uniform vec2 res; uniform float t; uniform float lvl; uniform float dpr;
+float h(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float h1(float x){ return fract(sin(x * 91.3458) * 47453.5453); }
+float grain(vec2 px, float ft){ float k = mod(ft, 97.0); return h(floor(px / (1.25 * dpr)) + vec2(k * 131.7, k * 71.3)); }
+void main(){
+  vec2 uv = gl_FragCoord.xy / res;
+  // CRT bombe (namlu) eğriliği
+  vec2 cc = uv - 0.5;
+  float d = dot(cc, cc);
+  vec2 cuv = uv + cc * d * 0.22;
+  vec2 edge = smoothstep(0.0, 0.012, cuv) * smoothstep(0.0, 0.012, 1.0 - cuv);
+  float mask = edge.x * edge.y;
+  float ft = floor(t * 30.0);                       // 30 fps parazit
+  vec2 px = cuv * res;
+  float line = floor(px.y / (2.0 * dpr));           // tarama satırı
+  // yatay senkron kayması + ara sıra yırtılma bandı
+  float jit = (h1(line + ft * 13.0) - 0.5) * 3.0 * dpr;
+  float tearY = fract(h1(floor(t * 1.7)) + t * 0.08);
+  float tear = smoothstep(0.035, 0.0, abs(cuv.y - tearY));
+  jit += tear * (h1(ft) - 0.5) * 60.0 * dpr;
+  float roll = fract(cuv.y * 0.6 - t * 0.12);      // yavaş kayan parlak bant
+  float band = smoothstep(0.0, 0.08, roll) * smoothstep(0.22, 0.08, roll);
+  // renk kayması: R ve B kanalları yatayda kayık örneklenir
+  float ca = (2.5 + tear * 10.0) * dpr;
+  float r = grain(px + vec2(jit + ca, 0.0), ft);
+  float g = grain(px + vec2(jit, 0.0), ft);
+  float b = grain(px + vec2(jit - ca, 0.0), ft);
+  vec3 col = vec3(r, g, b);
+  float lum = (r + g + b) / 3.0;
+  col = mix(vec3(lum), col, 0.2);                  // hafif renkli kumlanma
+  col = smoothstep(0.08, 0.98, col); col = pow(col, vec3(1.6)) * 1.25; // kontrast
+  col += band * 0.22 + tear * 0.25;
+  col *= 0.9 + 0.1 * h1(ft * 0.37);                 // parlaklık titremesi
+  // tarama çizgileri
+  float sl = 0.72 + 0.28 * sin(gl_FragCoord.y * 3.14159 / (1.5 * dpr));
+  col *= sl;
+  // fosfor ışıması ve vinyet
+  float vig = pow(16.0 * cuv.x * cuv.y * (1.0 - cuv.x) * (1.0 - cuv.y), 0.28);
+  col *= vig * lvl;
+  col += vec3(0.02, 0.025, 0.03) * vig;             // camın soğuk parıltısı
+  gl_FragColor = vec4(col * mask, 1.0);
+}`;
+    const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, mk(gl.VERTEX_SHADER, vs));
+    gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "p");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const uRes = gl.getUniformLocation(prog, "res"), uT = gl.getUniformLocation(prog, "t"),
+          uL = gl.getUniformLocation(prog, "lvl"), uD = gl.getUniformLocation(prog, "dpr");
+    let shown = 1;
+    const draw = () => {
+      if (!running) return;
+      shown += (level - shown) * 0.06;               // yumuşak kararma
+      gl.viewport(0, 0, cvs.width, cvs.height);
+      gl.uniform2f(uRes, cvs.width, cvs.height);
+      gl.uniform1f(uT, (performance.now() - tStart) / 1000);
+      gl.uniform1f(uL, shown);
+      gl.uniform1f(uD, dpr);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      rafId = requestAnimationFrame(draw);
+    };
+    draw();
+  } else {
+    // Yedek: 2D canvas paraziti
+    const ctx = cvs.getContext("2d");
+    const W = 320, H = Math.round(320 * innerHeight / innerWidth) || 180;
+    cvs.width = W; cvs.height = H;
+    const img = ctx.createImageData(W, H), u32 = new Uint32Array(img.data.buffer);
+    const draw = () => {
+      if (!running) return;
+      for (let i = 0; i < u32.length; i++) { const v = (Math.random() * 255 * level) | 0; u32[i] = (255 << 24) | (v << 16) | (v << 8) | v; }
+      ctx.putImageData(img, 0, 0);
+      rafId = requestAnimationFrame(draw);
+    };
+    draw();
+  }
 
   // VHS zaman kodu
   const tc = document.getElementById("introTc");
@@ -331,7 +398,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
   // Kurgu
   at(500, () => glitch(90));
   at(1100, () => glitch(140));
-  at(1500, () => { level = 0.32; intro.classList.add("is-present"); glitch(180); });
+  at(1500, () => { level = 0.38; intro.classList.add("is-present"); glitch(180); });
   at(2300, () => glitch(80));
   at(2900, () => glitch(120));
   at(3150, () => glitch(60));
