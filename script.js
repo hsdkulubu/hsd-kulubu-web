@@ -386,7 +386,7 @@ void main(){
     if (finished) return;
     finished = true;
     timers.forEach(clearTimeout);
-    try { localStorage.setItem("hsd-intro-seen", "1"); } catch (e) {}
+    try { sessionStorage.setItem("hsd-intro-seen", "1"); } catch (e) {}
     intro.classList.add("is-end", "is-done");
     setTimeout(() => {
       running = false; codeOn = false; cancelAnimationFrame(rafId); cancelAnimationFrame(codeRaf); clearInterval(tcTimer);
