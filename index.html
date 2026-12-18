@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=202612180721">
+  <link rel="stylesheet" href="styles.css?v=202612180727">
   <script>
     // Jenerik yalnızca ilk ziyarette oynar. ?intro=1 ile her zaman oynatılabilir.
     (function () {
@@ -31,11 +31,13 @@
     <div class="intro__crt"></div>
 
     <div class="intro__osd">
-      <span class="osd osd--tl">CH 03</span>
-      <span class="osd osd--tr"><b>▶</b> OYNAT</span>
+      <span class="osd osd--tl">HSD // SİSTEM</span>
+      <span class="osd osd--tr" id="introStatus"><b>●</b> SİNYAL ARANIYOR</span>
       <span class="osd osd--bl" id="introTc">00:00:00:00</span>
-      <span class="osd osd--br">SP</span>
+      <span class="osd osd--br" id="introBoot">BOOT 0%</span>
     </div>
+
+    <canvas class="intro__code" id="introCode"></canvas>
 
     <div class="intro__present" id="introPresent">
       <span class="present__name" data-text="MBB">MBB</span>
@@ -529,6 +531,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=202612180721"></script>
+  <script src="script.js?v=202612180727"></script>
 </body>
 </html>

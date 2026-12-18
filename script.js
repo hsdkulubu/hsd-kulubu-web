@@ -389,23 +389,157 @@ void main(){
     try { localStorage.setItem("hsd-intro-seen", "1"); } catch (e) {}
     intro.classList.add("is-end", "is-done");
     setTimeout(() => {
-      running = false; cancelAnimationFrame(rafId); clearInterval(tcTimer);
+      running = false; codeOn = false; cancelAnimationFrame(rafId); cancelAnimationFrame(codeRaf); clearInterval(tcTimer);
       root.classList.remove("intro-on");
       intro.remove();
     }, 950);
   }
 
+  // ---- Kod satırları → "MBB" harflerine dönüşen karakterler ----
+  const code = document.getElementById("introCode");
+  const cx = code.getContext("2d");
+  const CW = Math.round(innerWidth * dpr), CH = Math.round(innerHeight * dpr);
+  code.width = CW; code.height = CH;
+  const snippets = [
+    "const hsd = new Kulup({ bolum: '*' });", "if (fikir) ekip.kur(fikir);", "git commit -m 'ilk prototip'",
+    "await proje.gelistir();", "</> web · oyun · mobil", "yarisma.basvur('TEKNOFEST');", "for (const dev of ekip) dev.kodla();",
+    "npm run build && deploy", "return birlikte(gelistir, yarıs);", "export default HSD;", "while (!hazir) test();",
+    "01001000 01010011 01000100", "tubitak.rapor.yaz();", "{ fikir: true, bolum: 'fark etmez' }", "sudo hsd --boot",
+  ];
+  const glyphs = "{}[]()<>/=;:+*01#$&%ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+  const fs = Math.round(14 * dpr), lh = Math.round(22 * dpr);
+  const monoFont = `500 ${fs}px "JetBrains Mono", ui-monospace, monospace`;
+  cx.font = monoFont;
+  const charW = cx.measureText("M").width;
+
+  // Hedef noktalar: DOM'daki "MBB" yazısıyla aynı yere, aynı yazı tipiyle örneklenir
+  function sampleTargets() {
+    const el = document.querySelector(".present__name");
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    const off = document.createElement("canvas");
+    off.width = CW; off.height = CH;
+    const o = off.getContext("2d");
+    o.fillStyle = "#fff";
+    o.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * dpr}px ${cs.fontFamily}`;
+    o.textAlign = "center"; o.textBaseline = "middle";
+    o.fillText("MBB", (r.left + r.width / 2) * dpr, (r.top + r.height / 2) * dpr + parseFloat(cs.fontSize) * dpr * 0.04);
+    const data = o.getImageData(0, 0, CW, CH).data;
+    const step = Math.max(4, Math.round(parseFloat(cs.fontSize) / 22)) * dpr;
+    const pts = [];
+    for (let y = 0; y < CH; y += step) for (let x = 0; x < CW; x += step)
+      if (data[(y * CW + x) * 4 + 3] > 140) pts.push([x, y]);
+    return pts;
+  }
+
+  let parts = [], codeOn = false, phase = "rain", phaseT = 0, codeAlpha = 0, codeRaf;
+  function buildRows(targetCount) {
+    const rows = [];
+    const nRows = Math.ceil(CH / lh) + 2;
+    for (let i = 0; i < nRows; i++) {
+      let x = Math.random() * CW * 0.3 - CW * 0.05;
+      const y = i * lh;
+      while (x < CW) {
+        const str = snippets[(Math.random() * snippets.length) | 0];
+        for (const ch of str) {
+          if (ch !== " " && x > -charW && x < CW) rows.push({ x, y, ch, red: Math.random() < 0.12 });
+          x += charW;
+        }
+        x += charW * (2 + Math.random() * 10);
+      }
+    }
+    // karıştır, ilk N tanesi hedefe uçacak
+    for (let i = rows.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [rows[i], rows[j]] = [rows[j], rows[i]]; }
+    return rows;
+  }
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  function drawCode(now) {
+    if (!codeOn) return;
+    const dt = now - phaseT;
+    cx.clearRect(0, 0, CW, CH);
+    cx.font = monoFont;
+    cx.textBaseline = "top";
+    codeAlpha = Math.min(1, codeAlpha + 0.04);
+    const scroll = phase === "rain" ? dt * 0.03 * dpr : 0;
+    for (const p of parts) {
+      if (Math.random() < 0.02) p.ch = glyphs[(Math.random() * glyphs.length) | 0];
+      let x = p.x, y = p.y, a = codeAlpha;
+      if (phase === "rain") {
+        y = ((p.y - scroll) % (CH + lh) + CH + lh) % (CH + lh) - lh;
+        x += (Math.random() < 0.004 ? (Math.random() - 0.5) * 30 * dpr : 0); // kod satırında parazit sıçraması
+        a *= p.red ? 0.9 : 0.55;
+      } else if (phase === "gather") {
+        const k = Math.min(1, Math.max(0, (dt - p.delay) / 1100));
+        const e = ease(k);
+        if (p.tx !== undefined) {
+          x = p.sx + (p.tx - p.sx) * e;
+          y = p.sy + (p.ty - p.sy) * e;
+          a = 0.55 + 0.45 * e;
+        } else {
+          x = p.sx; y = p.sy - e * 40 * dpr;
+          a = codeAlpha * 0.55 * (1 - Math.min(1, dt / 700));
+        }
+      } else if (phase === "fade") {
+        if (p.tx === undefined) continue;
+        x = p.tx; y = p.ty;
+        a = Math.max(0, 1 - dt / 450);
+      }
+      if (a <= 0.01) continue;
+      cx.globalAlpha = a;
+      cx.fillStyle = p.red ? "#ff3b5c" : (phase === "gather" && p.tx !== undefined ? "#ffffff" : "#9ef0bd");
+      cx.fillText(p.ch, x - charW / 2, y - fs / 2);
+    }
+    cx.globalAlpha = 1;
+    codeRaf = requestAnimationFrame(drawCode);
+  }
+
+  function startRain() {
+    parts = buildRows();
+    codeOn = true; phase = "rain"; phaseT = performance.now();
+    codeRaf = requestAnimationFrame(drawCode);
+  }
+  function startGather() {
+    const now = performance.now();
+    const scroll = (now - phaseT) * 0.03 * dpr;
+    const targets = sampleTargets();
+    // satırlardaki şu anki konumları sabitle
+    for (const p of parts) { p.sx = p.x; p.sy = ((p.y - scroll) % (CH + lh) + CH + lh) % (CH + lh) - lh; }
+    // her hedefe en yakın uygun karakter yerine rastgele bir karakter: uçuşlar ekranın her yerinden gelsin
+    const n = Math.min(targets.length, parts.length);
+    for (let i = 0; i < n; i++) {
+      const p = parts[i];
+      p.tx = targets[i][0]; p.ty = targets[i][1];
+      p.red = false;
+      p.delay = Math.random() * 420;
+    }
+    for (let i = n; i < targets.length; i++) { // karakter yetmezse yenisini kenardan getir
+      const t = targets[i];
+      parts.push({ ch: glyphs[(Math.random() * glyphs.length) | 0], sx: Math.random() * CW, sy: Math.random() < 0.5 ? -lh : CH + lh, tx: t[0], ty: t[1], delay: Math.random() * 420 });
+    }
+    phase = "gather"; phaseT = now;
+  }
+  function startFade() { phase = "fade"; phaseT = performance.now(); }
+
   // Kurgu
-  at(500, () => glitch(90));
-  at(1100, () => glitch(140));
-  at(1500, () => { level = 0.38; intro.classList.add("is-present"); glitch(180); });
-  at(2300, () => glitch(80));
-  at(2900, () => glitch(120));
-  at(3150, () => glitch(60));
-  at(3700, () => intro.classList.add("is-off"));          // TV kapanır
-  at(4350, () => { running = false; intro.classList.add("is-logo"); }); // ışık açılır, logo gelir
-  at(7000, () => intro.classList.add("is-end"));          // şeritler açılır
-  at(7400, finish);
+  const status = document.getElementById("introStatus");
+  const boot = document.getElementById("introBoot");
+  let bootPct = 0;
+  const bootTimer = setInterval(() => { bootPct = Math.min(100, bootPct + 1 + Math.random() * 2.2); boot.textContent = "BOOT " + Math.floor(bootPct) + "%"; }, 55);
+  timers.push(setTimeout(() => clearInterval(bootTimer), 6000));
+
+  at(450, () => glitch(90));
+  at(950, () => glitch(140));
+  at(1300, () => { level = 0; startRain(); status.innerHTML = "<b>●</b> SİNYAL BULUNDU"; status.classList.add("ok"); glitch(160); });
+  at(2500, () => { startGather(); status.innerHTML = "<b>●</b> DERLENİYOR"; });
+  at(4050, () => { startFade(); intro.classList.add("is-present"); status.innerHTML = "<b>●</b> HAZIR"; });
+  at(4500, () => glitch(110));
+  at(5000, () => glitch(70));
+  at(5250, () => glitch(120));
+  at(5800, () => intro.classList.add("is-off"));          // ekran kapanır
+  at(6450, () => { running = false; codeOn = false; cancelAnimationFrame(codeRaf); intro.classList.add("is-logo"); }); // ışık, logo
+  at(9000, () => intro.classList.add("is-end"));
+  at(9400, finish);
 
   document.getElementById("introSkip").addEventListener("click", finish);
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") finish(); });
