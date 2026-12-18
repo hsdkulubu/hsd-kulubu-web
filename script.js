@@ -258,3 +258,57 @@ applyForm.addEventListener("submit", (e) => {
 
 // ---------- Yıl ----------
 document.getElementById("year").textContent = new Date().getFullYear();
+
+// ---------- Açılış jeneriği ----------
+(function () {
+  const root = document.documentElement;
+  const intro = document.getElementById("intro");
+  if (!intro || !root.classList.contains("intro-on")) return;
+
+  // TV karıncalanması: düşük çözünürlükte gürültü, büyütülerek çizilir
+  const cvs = document.getElementById("introNoise");
+  const ctx = cvs.getContext("2d");
+  const W = 200, H = 120;
+  cvs.width = W; cvs.height = H;
+  const img = ctx.createImageData(W, H);
+  const buf = new Uint32Array(img.data.buffer);
+  let rafId, roll = 0;
+  function noise() {
+    roll = (roll + 3) % H;
+    for (let i = 0; i < buf.length; i++) {
+      const y = (i / W) | 0;
+      let v = (Math.random() * 255) | 0;
+      if (Math.abs(y - roll) < 6) v = Math.min(255, v + 70); // kayan parlak bant
+      buf[i] = (255 << 24) | (v << 16) | (v << 8) | v;
+    }
+    ctx.putImageData(img, 0, 0);
+    rafId = requestAnimationFrame(noise);
+  }
+  noise();
+
+  const timers = [];
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  let finished = false;
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    timers.forEach(clearTimeout);
+    try { localStorage.setItem("hsd-intro-seen", "1"); } catch (e) {}
+    intro.classList.add("is-done");
+    setTimeout(() => {
+      cancelAnimationFrame(rafId);
+      root.classList.remove("intro-on");
+      intro.remove();
+    }, 700);
+  }
+
+  at(1300, () => intro.classList.add("is-present"));   // "MBB sunar"
+  at(3300, () => intro.classList.add("is-off"));       // TV kapanır
+  at(3700, () => intro.classList.add("is-logo"));      // beyaz ekran açılır, logo gelir
+  at(4400, () => cancelAnimationFrame(rafId));
+  at(6200, finish);
+
+  document.getElementById("introSkip").addEventListener("click", finish);
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") finish(); });
+})();
