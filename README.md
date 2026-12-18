@@ -11,6 +11,6 @@ Saf HTML/CSS/JS, kurulum gerektirmez. `index.html` dosyasını tarayıcıda açm
 - `assets/hsd-logo.png` – resmi logo, **olduğu gibi** kullanılır (renk/oran değiştirilmez, yalnızca açık zeminde)
 
 ## Güncellenecekler
-- **Projeler:** `index.html` içindeki `#projeler` bölümündeki "Örnek Proje" kartlarını gerçek projelerle değiştirin.
+- **Projeler:** `index.html` içindeki `#projeler` bölümünde web, oyun ve mobil ekip kartları var; projeler tamamlandıkça yeni kart ekleyin.
 - **Sayılar:** `.stat__num` öğelerindeki `data-count` değerleri.
-- **Başvuru formu:** `script.js` başındaki `KULUP_EPOSTA` değerine kulüp e-postasını yazın.
+- **Başvuru formu:** WhatsApp'a gider; numara `script.js` başındaki `KULUP_WHATSAPP` değerinde.

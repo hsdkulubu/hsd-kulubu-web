@@ -2,9 +2,8 @@
 // HSD Kulübü - Etkileşimler
 // =========================================================
 
-// Başvuru formunun gideceği kulüp e-posta adresi.
-// Boş bırakılırsa form gönderilmez ve uyarı gösterilir.
-const KULUP_EPOSTA = "";
+// Başvuruların iletileceği WhatsApp numarası (ülke koduyla, boşluksuz).
+const KULUP_WHATSAPP = "905322383211";
 
 // ---------- Menü ----------
 const nav = document.querySelector(".nav");
@@ -164,14 +163,10 @@ applyForm.addEventListener("submit", (e) => {
   const konu = d.tur === "proje" ? "HSD - Proje Başvurusu" : "HSD - Ekip Başvurusu";
   const govde = `Ad Soyad: ${d.ad}\nBölüm: ${d.bolum}\nE-posta: ${d.eposta}\n\n${d.mesaj}`;
 
-  if (!KULUP_EPOSTA) {
-    applyNote.className = "apply__note";
-    applyNote.textContent = "Başvuru sistemi yakında aktif olacak. Şimdilik kulüp yönetimine doğrudan ulaşabilirsin.";
-    return;
-  }
-  window.location.href = `mailto:${KULUP_EPOSTA}?subject=${encodeURIComponent(konu)}&body=${encodeURIComponent(govde)}`;
+  const metin = `*${konu}*\n\n${govde}`;
+  window.open(`https://wa.me/${KULUP_WHATSAPP}?text=${encodeURIComponent(metin)}`, "_blank", "noopener");
   applyNote.className = "apply__note ok";
-  applyNote.textContent = "Teşekkürler! E-posta uygulaman açıldı, göndermeyi unutma.";
+  applyNote.textContent = "Teşekkürler! WhatsApp açıldı, mesajı göndermeyi unutma.";
   applyForm.reset();
 });
 

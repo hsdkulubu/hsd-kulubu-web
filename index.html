@@ -63,7 +63,7 @@
     <div class="container stats__inner">
       <!-- Sayıları data-count değerlerinden güncelleyebilirsiniz -->
       <div class="stat"><span class="stat__num" data-count="2">2</span><span class="stat__label">Ekip<br><small>Teknik &amp; Proje</small></span></div>
-      <div class="stat"><span class="stat__num" data-count="12" data-suffix="+">12+</span><span class="stat__label">Yazılımcı<br><small>teknik ekipte</small></span></div>
+      <div class="stat"><span class="stat__num" data-count="14">14</span><span class="stat__label">Yazılımcı<br><small>web · oyun · mobil</small></span></div>
       <div class="stat"><span class="stat__num" data-text="∞">∞</span><span class="stat__label">Bölüm<br><small>her bölüme açık</small></span></div>
       <div class="stat"><span class="stat__num" data-text="🏆">🏆</span><span class="stat__label">Hedef<br><small>TEKNOFEST &amp; TÜBİTAK</small></span></div>
     </div>
@@ -144,9 +144,9 @@
             <span class="team__tag">&lt;teknik /&gt;</span>
             <h3>Teknik Ekip</h3>
           </div>
-          <p>Projelerin kodunu yazan, prototipini çıkaran ve test eden ekip. Yazılımcılarımız farklı alanlarda uzmanlaşarak projeye göre görev alır.</p>
+          <p>Projelerin kodunu yazan, prototipini çıkaran ve test eden ekip. 14 yazılımcıdan oluşan teknik ekibimiz şu an web, oyun ve mobil uygulama olmak üzere üç çalışma ekibine ayrılmış durumda.</p>
           <ul class="chips">
-            <li>Web</li><li>Mobil</li><li>Yapay Zekâ</li><li>Gömülü Sistemler</li><li>Veri Analizi</li><li>Bulut</li>
+            <li>Web Ekibi</li><li>Oyun Ekibi</li><li>Mobil Uygulama Ekibi</li>
           </ul>
         </article>
         <article class="team">
@@ -232,31 +232,34 @@
     <div class="container">
       <p class="eyebrow center"><span class="br">&lt;</span> projeler <span class="br">/&gt;</span></p>
       <h2 class="center">Kulüpte neler yapılıyor?</h2>
-      <p class="center muted">Projelerimiz burada listelenecek. Aşağıdaki kartlar örnek şablondur; kulübün gerçek projeleriyle değiştirilecek.</p>
+      <p class="center muted">Projelerimizi üç çalışma ekibi üzerinden yürütüyoruz. Ekipler şu an çalışma aşamasında; projeler tamamlandıkça burada yer alacak.</p>
       <div class="filters" role="tablist">
         <button class="filter is-active" data-filter="all">Tümü</button>
-        <button class="filter" data-filter="yazilim">Yazılım</button>
-        <button class="filter" data-filter="donanim">Donanım</button>
-        <button class="filter" data-filter="sosyal">Sosyal Fayda</button>
+        <button class="filter" data-filter="web">Web</button>
+        <button class="filter" data-filter="oyun">Oyun</button>
+        <button class="filter" data-filter="mobil">Mobil</button>
       </div>
       <div class="projects" id="projects">
-        <article class="project" data-cat="yazilim">
-          <span class="project__status status--dev">Geliştiriliyor</span>
-          <h3>Örnek Proje: Yapay Zekâ Asistanı</h3>
-          <p>Proje açıklaması buraya gelecek. Hangi problemi çözdüğü ve nasıl çalıştığı kısaca anlatılır.</p>
-          <div class="project__meta"><span>Hedef: TEKNOFEST</span></div>
+        <article class="project" data-cat="web">
+          <span class="project__status status--dev">Çalışma Aşamasında</span>
+          <span class="project__icon">&lt;/&gt;</span>
+          <h3>Web Ekibi</h3>
+          <p>Web siteleri ve web uygulamaları geliştiriyor. Kulübün bu sitesi de web ekibinin işlerinden biri.</p>
+          <div class="project__meta"><span>HTML · CSS · JavaScript</span></div>
         </article>
-        <article class="project" data-cat="donanim">
-          <span class="project__status status--idea">Fikir Aşaması</span>
-          <h3>Örnek Proje: Akıllı Sensör Sistemi</h3>
-          <p>Proje açıklaması buraya gelecek. Hangi problemi çözdüğü ve nasıl çalıştığı kısaca anlatılır.</p>
-          <div class="project__meta"><span>Hedef: TÜBİTAK</span></div>
+        <article class="project" data-cat="oyun">
+          <span class="project__status status--dev">Çalışma Aşamasında</span>
+          <span class="project__icon">▶</span>
+          <h3>Oyun Ekibi</h3>
+          <p>Oyun fikirlerini tasarlayıp oynanabilir prototiplere dönüştürüyor; oyun yarışmaları ve game jam'ler hedefte.</p>
+          <div class="project__meta"><span>Oyun tasarımı · Oyun motoru</span></div>
         </article>
-        <article class="project" data-cat="sosyal">
-          <span class="project__status status--done">Yarışmaya Katıldı</span>
-          <h3>Örnek Proje: Erişilebilir Eğitim Uygulaması</h3>
-          <p>Proje açıklaması buraya gelecek. Hangi problemi çözdüğü ve nasıl çalıştığı kısaca anlatılır.</p>
-          <div class="project__meta"><span>Hedef: Hackathon</span></div>
+        <article class="project" data-cat="mobil">
+          <span class="project__status status--dev">Çalışma Aşamasında</span>
+          <span class="project__icon">▢</span>
+          <h3>Mobil Uygulama Ekibi</h3>
+          <p>Gerçek bir ihtiyaca çözüm üreten mobil uygulamalar geliştiriyor; projeler yarışmalara hazırlanıyor.</p>
+          <div class="project__meta"><span>Android · iOS</span></div>
         </article>
         <article class="project project--add" data-cat="all">
           <span class="project__plus">+</span>
@@ -288,7 +291,7 @@
         </details>
         <details>
           <summary>Teknik ekibe nasıl katılabilirim?</summary>
-          <p>Başvuru formunda "Ekibe katılmak istiyorum" seçeneğini işaretle; ilgi alanlarını yaz, seninle iletişime geçelim.</p>
+          <p>Başvuru formunda "Ekibe katılmak istiyorum" seçeneğini işaretle ve web, oyun ya da mobil ekiplerinden hangisiyle ilgilendiğini yaz; seninle iletişime geçelim.</p>
         </details>
         <details>
           <summary>Kulübe katılmak ücretli mi?</summary>
@@ -304,7 +307,15 @@
       <div>
         <p class="eyebrow"><span class="br">&lt;</span> başvuru <span class="br">/&gt;</span></p>
         <h2>Projeni getir ya da ekibe katıl</h2>
-        <p>Formu doldur, proje ekibimiz seninle iletişime geçsin. Fikrinin ne kadar hazır olduğu önemli değil; bir cümlelik bir fikir bile başlamak için yeter.</p>
+        <p>Formu doldur, bilgilerin WhatsApp üzerinden bize iletilsin ya da aşağıdaki numaradan doğrudan ulaş. Fikrinin ne kadar hazır olduğu önemli değil; bir cümlelik bir fikir bile başlamak için yeter.</p>
+        <div class="contact-card">
+          <span class="contact-card__label">Doğrudan ulaş</span>
+          <a href="tel:+905322383211" class="contact-card__phone">0532 238 32 11</a>
+          <div class="contact-card__actions">
+            <a href="tel:+905322383211" class="btn btn--ghost btn--sm">Ara</a>
+            <a href="https://wa.me/905322383211" target="_blank" rel="noopener" class="btn btn--red btn--sm">WhatsApp</a>
+          </div>
+        </div>
         <div class="code-card">
 <pre><code><span class="k">const</span> sen = {
   bolum: <span class="s">"fark etmez"</span>,
@@ -323,7 +334,7 @@
         <label>Bölüm<input type="text" name="bolum" required placeholder="Örn. Bilgisayar Mühendisliği, Hemşirelik..."></label>
         <label>E-posta<input type="email" name="eposta" required autocomplete="email"></label>
         <label>Proje fikrin / ilgi alanların<textarea name="mesaj" rows="4" required placeholder="Kısaca anlat..."></textarea></label>
-        <button type="submit" class="btn btn--red btn--block">Gönder</button>
+        <button type="submit" class="btn btn--red btn--block">WhatsApp ile Gönder</button>
         <p class="apply__note" id="applyNote" aria-live="polite"></p>
       </form>
     </div>
@@ -344,6 +355,7 @@
         <a href="#yarismalar">Yarışmalar</a>
         <a href="#projeler">Projeler</a>
         <a href="#basvuru">Başvuru</a>
+        <a href="tel:+905322383211">0532 238 32 11</a>
       </nav>
     </div>
     <div class="container footer__bottom">

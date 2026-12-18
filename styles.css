@@ -182,6 +182,13 @@ p + p { margin-top: 1rem; }
 .project--add:hover { border-color: var(--red); }
 .project__plus { font-size: 2rem; font-weight: 800; color: var(--red); line-height: 1; }
 
+.project__icon { font-family: var(--mono); font-weight: 800; font-size: 1.6rem; color: var(--red); line-height: 1; }
+.contact-card { margin-top: 2rem; padding: 1.5rem; border: 2px solid var(--black); border-radius: var(--radius); }
+.contact-card__label { font-family: var(--mono); font-size: .85rem; color: var(--gray); display: block; }
+.contact-card__phone { display: block; font-size: 1.8rem; font-weight: 800; margin: .25rem 0 1rem; letter-spacing: .01em; }
+.contact-card__phone:hover { color: var(--red); }
+.contact-card__actions { display: flex; gap: .5rem; }
+
 /* SSS */
 .faq { margin-top: 2.5rem; display: grid; gap: .75rem; }
 .faq details { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 0 1.4rem; transition: border-color .2s; }
