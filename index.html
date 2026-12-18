@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HSD Kulübü | Huawei Student Developers</title>
+  <meta name="description" content="HSD Kulübü: Fikrini getir, ekibini kur, projeni geliştir ve TEKNOFEST, TÜBİTAK gibi yarışmalarda yarış.">
+  <meta name="theme-color" content="#C8102E">
+  <link rel="icon" type="image/png" href="assets/hsd-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=202612180734">
+  <script>
+    // Jenerik site her yeni açıldığında (yeni sekme/pencere) oynar; aynı sekmede tekrar oynamaz. ?intro=1 ile her zaman oynatılabilir.
+    (function () {
+      var force = /[?&]intro=1/.test(location.search);
+      var seen = false;
+      try { seen = sessionStorage.getItem("hsd-intro-seen") === "1"; } catch (e) {}
+      var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if ((seen || reduce) && !force) document.documentElement.classList.add("no-intro");
+      else document.documentElement.classList.add("intro-on");
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- AÇILIŞ JENERİĞİ -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <canvas class="intro__noise" id="introNoise"></canvas>
+    <div class="intro__crt"></div>
+
+    <div class="intro__osd">
+      <span class="osd osd--tl">HSD // SİSTEM</span>
+      <span class="osd osd--tr" id="introStatus"><b>●</b> SİNYAL ARANIYOR</span>
+      <span class="osd osd--bl" id="introTc">00:00:00:00</span>
+      <span class="osd osd--br" id="introBoot">BOOT 0%</span>
+    </div>
+
+    <canvas class="intro__code" id="introCode"></canvas>
+
+    <div class="intro__present" id="introPresent">
+      <span class="present__name" data-text="MBB">MBB</span>
+      <span class="present__by">s u n a r</span>
+    </div>
+
+    <div class="intro__dot"></div>
+
+    <div class="intro__screen">
+      <div class="intro__logo">
+        <img src="assets/hsd-logo.png" alt="" class="intro__img">
+        <img src="assets/hsd-logo.png" alt="" class="intro__slice intro__slice--a">
+        <img src="assets/hsd-logo.png" alt="" class="intro__slice intro__slice--b">
+        <img src="assets/hsd-logo.png" alt="" class="intro__slice intro__slice--c">
+      </div>
+      <span class="intro__line"></span>
+      <p class="intro__tag">Fikrini getir · Birlikte geliştirelim · Birlikte yarışalım</p>
+    </div>
+
+    <span class="intro__bar intro__bar--t"></span>
+    <span class="intro__bar intro__bar--b"></span>
+
+    <button type="button" class="intro__skip" id="introSkip">Geç <span>›</span></button>
+  </div>
+
+  <!-- İkon kütüphanesi (satır içi SVG) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></g></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v3M8.5 20h7M9.5 17h5l.5 3h-6z"/></g></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-web" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M9 13l-2 2 2 2M15 13l2 2-2 2"/></g></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a4.5 4.5 0 0 1 4.4 5.5l-.8 3.3a2.2 2.2 0 0 1-3.8.9L14.5 15h-5l-2.3 2.7a2.2 2.2 0 0 1-3.8-.9l-.8-3.3A4.5 4.5 0 0 1 7 8z"/><path d="M8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01"/></g></symbol>
+    <symbol id="i-mobile" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.8"/><path d="M10.5 18.5h3"/></g></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 19.5l1.3-3.9A8 8 0 1 1 8.4 18.7L4 19.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <!-- ÜST MENÜ -->
+  <header class="nav" id="top">
+    <div class="nav__inner">
+      <a href="#top" class="nav__brand" aria-label="HSD ana sayfa">
+        <img src="assets/hsd-logo.png" alt="HSD - Huawei Student Developers" class="logo logo--nav">
+      </a>
+      <nav class="nav__links">
+        <a href="#hakkimizda">Hakkımızda</a>
+        <a href="#nasil">Süreç</a>
+        <a href="#ekipler">Ekipler</a>
+        <a href="#yarismalar">Yarışmalar</a>
+        <a href="#projeler">Projeler</a>
+        <a href="#sss">SSS</a>
+        <a href="#basvuru" class="btn btn--dark btn--sm nav__cta">Projeni Getir <svg class="ic" width="18" height="18"><use href="#i-arrow"/></svg></a>
+      </nav>
+      <button class="nav__toggle" aria-label="Menüyü aç" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- GİRİŞ -->
+  <section class="hero">
+    <div class="hero__bg" aria-hidden="true">
+      <div class="hero__grid"></div>
+      <div class="hero__glow"></div>
+      <span class="chev chev--l"></span>
+      <span class="chev chev--r"></span>
+    </div>
+
+    <div class="container hero__inner">
+      <div class="hero__text">
+        <a href="#basvuru" class="pill">
+          <span class="pill__dot"></span> Her bölümden öğrenciye açık
+          <svg class="ic" width="18" height="18"><use href="#i-arrow"/></svg>
+        </a>
+        <h1>
+          Fikrini getir.<br>
+          <span class="h1-line">Birlikte <em>geliştirelim</em>,</span><br>
+          <span class="h1-line">birlikte <em>yarışalım.</em></span>
+        </h1>
+        <p class="lead">
+          Bölümün ne olursa olsun projeni getir. Teknik ekibimiz ve proje ekibimizle fikrini çalışan bir ürüne dönüştürüp
+          <strong>TEKNOFEST</strong> ve <strong>TÜBİTAK</strong> gibi yarışmalara birlikte hazırlanıyoruz.
+        </p>
+        <div class="hero__cta">
+          <a href="#basvuru" class="btn btn--red btn--lg">Projeni Getir <svg class="ic" width="18" height="18"><use href="#i-arrow"/></svg></a>
+          <a href="#nasil" class="btn btn--ghost btn--lg">Nasıl çalışıyoruz?</a>
+        </div>
+      </div>
+
+      <div class="hero__visual">
+        <div class="terminal" aria-label="Kulüp terminali">
+          <div class="terminal__bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="terminal__title">hsd@kulup: ~/projeler</span>
+          </div>
+          <div class="terminal__body" id="termBody">
+            <pre><code id="typed"></code></pre>
+            <form class="term-input" id="termForm" autocomplete="off">
+              <span class="term-input__ps">hsd ~ $</span>
+              <input id="termInput" aria-label="Terminal komutu" placeholder="bir komut yaz… (yardim)" spellcheck="false" autocapitalize="off">
+            </form>
+          </div>
+          <div class="terminal__chips" aria-label="Hazır komutlar">
+            <span class="terminal__hint">Dene:</span>
+            <button type="button" data-cmd="ekipler">ekipler</button>
+            <button type="button" data-cmd="yarismalar">yarismalar</button>
+            <button type="button" data-cmd="surec">surec</button>
+            <button type="button" data-cmd="iletisim">iletisim</button>
+            <button type="button" data-cmd="basvur">basvur</button>
+          </div>
+        </div>
+        <div class="float-card float-card--a">
+          <span class="float-card__icon"><svg class="ic" width="18" height="18"><use href="#i-users"/></svg></span>
+          <div><strong>14 yazılımcı</strong><small>teknik ekipte</small></div>
+        </div>
+        <div class="float-card float-card--b">
+          <span class="float-card__icon float-card__icon--red"><svg class="ic" width="18" height="18"><use href="#i-trophy"/></svg></span>
+          <div><strong>Hedef: yarışma</strong><small>TEKNOFEST · TÜBİTAK</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAYILAR -->
+    <div class="container">
+      <div class="stats">
+        <div class="stat"><span class="stat__num" data-count="14">14</span><span class="stat__label">Yazılımcı<br><small>teknik ekipte</small></span></div>
+        <div class="stat"><span class="stat__num" data-count="3">3</span><span class="stat__label">Çalışma ekibi<br><small>web · oyun · mobil</small></span></div>
+        <div class="stat"><span class="stat__num" data-count="2">2</span><span class="stat__label">Ana ekip<br><small>teknik &amp; proje</small></span></div>
+        <div class="stat"><span class="stat__num">∞</span><span class="stat__label">Bölüm<br><small>herkese açık</small></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KAYAN ŞERİT -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>TEKNOFEST</span><i>&lt;/&gt;</i><span>TÜBİTAK 2204</span><i>&lt;/&gt;</i><span>TÜBİTAK 2209</span><i>&lt;/&gt;</i><span>Huawei ICT Competition</span><i>&lt;/&gt;</i><span>Hackathon</span><i>&lt;/&gt;</i><span>Web</span><i>&lt;/&gt;</i><span>Oyun</span><i>&lt;/&gt;</i><span>Mobil</span><i>&lt;/&gt;</i>
+      <span>TEKNOFEST</span><i>&lt;/&gt;</i><span>TÜBİTAK 2204</span><i>&lt;/&gt;</i><span>TÜBİTAK 2209</span><i>&lt;/&gt;</i><span>Huawei ICT Competition</span><i>&lt;/&gt;</i><span>Hackathon</span><i>&lt;/&gt;</i><span>Web</span><i>&lt;/&gt;</i><span>Oyun</span><i>&lt;/&gt;</i><span>Mobil</span><i>&lt;/&gt;</i>
+    </div>
+  </div>
+
+  <!-- HAKKIMIZDA -->
+  <section class="section" id="hakkimizda">
+    <div class="container">
+      <div class="section__head">
+        <span class="kicker"><b>01</b> Hakkımızda</span>
+        <h2>Fikirleri kâğıtta <em>bırakmıyoruz.</em></h2>
+        <p class="section__sub">HSD (Huawei Student Developers), teknolojiye ilgi duyan öğrencileri bir araya getiren bir geliştirici topluluğu. Mühendislikten tıbba, işletmeden tasarıma kadar her bölümden gelen fikri birlikte gerçeğe dönüştürüyoruz.</p>
+      </div>
+
+      <div class="bento">
+        <article class="bento__card bento__card--big">
+          <span class="icon-box"><svg class="ic" width="18" height="18"><use href="#i-users"/></svg></span>
+          <h3>Disiplinler arası</h3>
+          <p>İyi projeler farklı bakış açılarından doğar. Hangi bölümden olursan ol, fikrinle ekibin bir parçası olursun.</p>
+          <div class="bento__tags"><span>Mühendislik</span><span>Sağlık</span><span>İşletme</span><span>Tasarım</span><span>Eğitim</span><span>+ her bölüm</span></div>
+        </article>
+        <article class="bento__card">
+          <span class="icon-box"><svg class="ic" width="18" height="18"><use href="#i-code"/></svg></span>
+          <h3>Gerçek geliştirme</h3>
+          <p>Fikirler sunumda kalmaz; çalışan prototiplere dönüşür.</p>
+        </article>
+        <article class="bento__card bento__card--red">
+          <span class="icon-box"><svg class="ic" width="18" height="18"><use href="#i-trophy"/></svg></span>
+          <h3>Yarışma odaklı</h3>
+          <p>Projeleri TEKNOFEST, TÜBİTAK ve benzeri yarışmalara hazırlarız.</p>
+        </article>
+        <article class="bento__card bento__card--dark">
+          <span class="icon-box"><svg class="ic" width="18" height="18"><use href="#i-spark"/></svg></span>
+          <h3>Birlikte öğrenme</h3>
+          <p>Ekipte çalışırken herkes yeni bir şey öğrenir ve öğretir.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- NASIL ÇALIŞIYORUZ -->
+  <section class="section section--soft" id="nasil">
+    <div class="container">
+      <div class="section__head section__head--split">
+        <div>
+          <span class="kicker"><b>02</b> Süreç</span>
+          <h2>Fikirden yarışmaya <em>5 adım.</em></h2>
+        </div>
+        <p class="section__sub">Bir cümlelik fikir bile başlamak için yeter. Gerisini ekip olarak birlikte planlıyoruz.</p>
+      </div>
+      <ol class="pipeline">
+        <li class="step">
+          <span class="step__no">01</span>
+          <h3>Fikrini getir</h3>
+          <p>Projeni ya da fikrini başvuru formuyla bize ilet.</p>
+          <code>git init fikir</code>
+        </li>
+        <li class="step">
+          <span class="step__no">02</span>
+          <h3>Değerlendirme</h3>
+          <p>Proje ekibi kapsamı çıkarır, uygun yarışmaları belirler.</p>
+          <code>plan --scope</code>
+        </li>
+        <li class="step">
+          <span class="step__no">03</span>
+          <h3>Ekip kurulumu</h3>
+          <p>Projeye uygun yazılımcılarla çalışma ekibin oluşur.</p>
+          <code>team.add(dev)</code>
+        </li>
+        <li class="step">
+          <span class="step__no">04</span>
+          <h3>Geliştirme</h3>
+          <p>Teknik ekip geliştirir; proje ekibi rapor ve sunumu yönetir.</p>
+          <code>npm run build</code>
+        </li>
+        <li class="step step--final">
+          <span class="step__no">05</span>
+          <h3>Yarışma</h3>
+          <p>Proje yarışmaya başvurur ve sahneye çıkar.</p>
+          <code>deploy --yarisma</code>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- EKİPLER -->
+  <section class="section section--dark" id="ekipler">
+    <div class="dark-glow" aria-hidden="true"></div>
+    <div class="container">
+      <div class="section__head">
+        <span class="kicker kicker--light"><b>03</b> Ekiplerimiz</span>
+        <h2>İki ekip, <em>tek hedef.</em></h2>
+        <p class="section__sub">Teknik ekip ürünü geliştirir, proje ekibi yolu çizer. Birlikte fikri yarışma sahnesine taşırlar.</p>
+      </div>
+
+      <div class="teams">
+        <article class="team">
+          <span class="team__tag">&lt;teknik /&gt;</span>
+          <h3>Teknik Ekip</h3>
+          <p>Projelerin kodunu yazan, prototipini çıkaran ve test eden ekip. 14 yazılımcıdan oluşan teknik ekibimiz şu an üç çalışma ekibine ayrılmış durumda.</p>
+          <div class="subteams">
+            <div class="subteam"><svg class="ic" width="18" height="18"><use href="#i-web"/></svg><span>Web</span></div>
+            <div class="subteam"><svg class="ic" width="18" height="18"><use href="#i-game"/></svg><span>Oyun</span></div>
+            <div class="subteam"><svg class="ic" width="18" height="18"><use href="#i-mobile"/></svg><span>Mobil</span></div>
+          </div>
+        </article>
+        <article class="team">
+          <span class="team__tag">&lt;proje /&gt;</span>
+          <h3>Proje Ekibi</h3>
+          <p>Fikirleri değerlendiren, yarışma takvimini takip eden, raporları ve sunumları hazırlayan ekip. Projeyi baştan sona yönetir.</p>
+          <ul class="checklist">
+            <li>Fikir analizi ve kapsam</li>
+            <li>Yarışma takvimi ve başvurular</li>
+            <li>Rapor, sunum ve tasarım</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- YARIŞMALAR -->
+  <section class="section" id="yarismalar">
+    <div class="container">
+      <div class="section__head section__head--split">
+        <div>
+          <span class="kicker"><b>04</b> Yarışmalar</span>
+          <h2>Hedeflediğimiz <em>sahneler.</em></h2>
+        </div>
+        <p class="section__sub">Projenin alanına göre en uygun yarışmayı birlikte seçiyoruz.</p>
+      </div>
+      <div class="comp-list">
+        <article class="comp">
+          <span class="comp__no">01</span>
+          <h3>TEKNOFEST</h3>
+          <p>Türkiye'nin en büyük teknoloji festivali; yapay zekâ, ulaşım, sağlık, eğitim ve daha onlarca kategori.</p>
+          <svg class="ic comp__arrow" width="28" height="28"><use href="#i-arrow"/></svg>
+        </article>
+        <article class="comp">
+          <span class="comp__no">02</span>
+          <h3>TÜBİTAK 2204</h3>
+          <p>Lise öğrencilerine yönelik araştırma projeleri yarışması; mentorluk için ideal.</p>
+          <svg class="ic comp__arrow" width="28" height="28"><use href="#i-arrow"/></svg>
+        </article>
+        <article class="comp">
+          <span class="comp__no">03</span>
+          <h3>TÜBİTAK 2209</h3>
+          <p>Üniversite öğrencilerinin araştırma projelerine destek programı.</p>
+          <svg class="ic comp__arrow" width="28" height="28"><use href="#i-arrow"/></svg>
+        </article>
+        <article class="comp">
+          <span class="comp__no">04</span>
+          <h3>Huawei ICT Competition</h3>
+          <p>Öğrencilere yönelik uluslararası BİT yarışması: ağ, bulut, yapay zekâ ve inovasyon.</p>
+          <svg class="ic comp__arrow" width="28" height="28"><use href="#i-arrow"/></svg>
+        </article>
+        <article class="comp">
+          <span class="comp__no">05</span>
+          <h3>Hackathon &amp; Game Jam</h3>
+          <p>Kısa sürede çalışan bir ürün ya da oyun çıkarmak için ekip olarak katıldığımız etkinlikler.</p>
+          <svg class="ic comp__arrow" width="28" height="28"><use href="#i-arrow"/></svg>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- YARIŞMA EŞLEŞTİRİCİ -->
+  <section class="section section--soft" id="eslestir">
+    <div class="container">
+      <div class="matcher-wrap">
+        <div class="matcher-intro">
+          <span class="kicker"><b>05</b> Mini araç</span>
+          <h2>Projen hangi yarışmaya <em>uygun?</em></h2>
+          <p class="section__sub">Üç soruyu cevapla, sana uygun yarışmaları önerelim. Kesin karar için proje ekibimizle görüşebilirsin.</p>
+        </div>
+        <form class="matcher" id="matcher">
+          <fieldset>
+            <legend>Eğitim seviyen</legend>
+            <label><input type="radio" name="level" value="lise" required> Lise</label>
+            <label><input type="radio" name="level" value="universite"> Üniversite</label>
+          </fieldset>
+          <fieldset>
+            <legend>Projenin alanı</legend>
+            <label><input type="radio" name="area" value="yazilim" required> Yazılım / Yapay Zekâ</label>
+            <label><input type="radio" name="area" value="donanim"> Donanım / Robotik</label>
+            <label><input type="radio" name="area" value="sosyal"> Sağlık / Eğitim / Sosyal</label>
+            <label><input type="radio" name="area" value="ag"> Ağ / Bulut</label>
+          </fieldset>
+          <fieldset>
+            <legend>Projen hangi aşamada?</legend>
+            <label><input type="radio" name="stage" value="fikir" required> Sadece fikir</label>
+            <label><input type="radio" name="stage" value="prototip"> Prototip var</label>
+          </fieldset>
+          <button type="submit" class="btn btn--dark">Önerileri göster <svg class="ic" width="18" height="18"><use href="#i-arrow"/></svg></button>
+          <div class="matcher__result" id="matcherResult" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJELER -->
+  <section class="section" id="projeler">
+    <div class="container">
+      <div class="section__head section__head--split">
+        <div>
+          <span class="kicker"><b>06</b> Projeler</span>
+          <h2>Kulüpte neler <em>yapılıyor?</em></h2>
+        </div>
+        <p class="section__sub">Projelerimizi üç çalışma ekibi üzerinden yürütüyoruz. Ekipler şu an çalışma aşamasında; projeler tamamlandıkça burada yer alacak.</p>
+      </div>
+      <div class="filters" role="tablist">
+        <button class="filter is-active" data-filter="all">Tümü</button>
+        <button class="filter" data-filter="web">Web</button>
+        <button class="filter" data-filter="oyun">Oyun</button>
+        <button class="filter" data-filter="mobil">Mobil</button>
+      </div>
+      <div class="projects" id="projects">
+        <article class="project" data-cat="web">
+          <div class="project__top">
+            <span class="project__icon"><svg class="ic" width="18" height="18"><use href="#i-web"/></svg></span>
+            <span class="project__status"><i></i>Çalışma aşamasında</span>
+          </div>
+          <h3>Web Ekibi</h3>
+          <p>Web siteleri ve web uygulamaları geliştiriyor. Kulübün bu sitesi de web ekibinin işlerinden biri.</p>
+          <div class="project__meta">HTML · CSS · JavaScript</div>
+        </article>
+        <article class="project" data-cat="oyun">
+          <div class="project__top">
+            <span class="project__icon"><svg class="ic" width="18" height="18"><use href="#i-game"/></svg></span>
+            <span class="project__status"><i></i>Çalışma aşamasında</span>
+          </div>
+          <h3>Oyun Ekibi</h3>
+          <p>Oyun fikirlerini tasarlayıp oynanabilir prototiplere dönüştürüyor; oyun yarışmaları ve game jam'ler hedefte.</p>
+          <div class="project__meta">Oyun tasarımı · Oyun motoru</div>
+        </article>
+        <article class="project" data-cat="mobil">
+          <div class="project__top">
+            <span class="project__icon"><svg class="ic" width="18" height="18"><use href="#i-mobile"/></svg></span>
+            <span class="project__status"><i></i>Çalışma aşamasında</span>
+          </div>
+          <h3>Mobil Uygulama Ekibi</h3>
+          <p>Gerçek bir ihtiyaca çözüm üreten mobil uygulamalar geliştiriyor; projeler yarışmalara hazırlanıyor.</p>
+          <div class="project__meta">Android · iOS</div>
+        </article>
+        <a href="#basvuru" class="project project--add" data-cat="all">
+          <span class="project__plus">+</span>
+          <h3>Sıradaki proje senin olabilir</h3>
+          <p>Fikrini getir, burada senin projen yer alsın.</p>
+          <span class="link-arrow">Projeni getir <svg class="ic" width="18" height="18"><use href="#i-arrow"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SSS -->
+  <section class="section section--soft" id="sss">
+    <div class="container faq-wrap">
+      <div>
+        <span class="kicker"><b>07</b> SSS</span>
+        <h2>Sık sorulan <em>sorular.</em></h2>
+        <p class="section__sub">Cevabını bulamadığın bir soru mu var? Bize doğrudan yazabilirsin.</p>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>Yazılım bilmiyorum, yine de proje getirebilir miyim?</summary>
+          <p>Kesinlikle. Fikri sen getirirsin, kodlama kısmında teknik ekibimiz yanında olur. Bölümün ve bilgi seviyen fark etmez.</p>
+        </details>
+        <details>
+          <summary>Hangi bölümlerden öğrenciler katılabilir?</summary>
+          <p>Tüm bölümler. Sağlık, eğitim, işletme, tasarım gibi alanlardan gelen fikirler genellikle en özgün projelere dönüşüyor.</p>
+        </details>
+        <details>
+          <summary>Projem bana mı ait olur?</summary>
+          <p>Evet. Fikir sahibi olarak projenin ekibinde yer alırsın; yarışmalara da birlikte başvururuz.</p>
+        </details>
+        <details>
+          <summary>Teknik ekibe nasıl katılabilirim?</summary>
+          <p>Başvuru formunda "Ekibe katılmak istiyorum" seçeneğini işaretle ve web, oyun ya da mobil ekiplerinden hangisiyle ilgilendiğini yaz; seninle iletişime geçelim.</p>
+        </details>
+        <details>
+          <summary>Kulübe katılmak ücretli mi?</summary>
+          <p>Hayır, kulüp etkinlikleri ve proje çalışmaları ücretsizdir.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAŞVURU -->
+  <section class="section section--dark" id="basvuru">
+    <div class="dark-glow dark-glow--b" aria-hidden="true"></div>
+    <div class="container apply-wrap">
+      <div class="apply-intro">
+        <span class="kicker kicker--light"><b>08</b> Başvuru</span>
+        <h2>Projeni getir ya da <em>ekibe katıl.</em></h2>
+        <p class="section__sub">Formu doldur, bilgilerin WhatsApp üzerinden bize iletilsin ya da numaradan doğrudan ulaş.</p>
+
+        <div class="contact">
+          <span class="contact__label">Doğrudan ulaş</span>
+          <a href="tel:+905322383211" class="contact__phone">0532 238 32 11</a>
+          <div class="contact__actions">
+            <a href="tel:+905322383211" class="btn btn--outline-light btn--sm"><svg class="ic" width="18" height="18"><use href="#i-phone"/></svg> Ara</a>
+            <a href="https://wa.me/905322383211" target="_blank" rel="noopener" class="btn btn--red btn--sm"><svg class="ic" width="18" height="18"><use href="#i-chat"/></svg> WhatsApp</a>
+          </div>
+        </div>
+      </div>
+
+      <form class="apply" id="applyForm">
+        <div class="apply__type">
+          <label><input type="radio" name="tur" value="proje" checked><span>Proje getiriyorum</span></label>
+          <label><input type="radio" name="tur" value="ekip"><span>Ekibe katılmak istiyorum</span></label>
+        </div>
+        <div class="apply__row">
+          <label>Ad Soyad<input type="text" name="ad" required autocomplete="name" placeholder="Adın ve soyadın"></label>
+          <label>Bölüm<input type="text" name="bolum" required placeholder="Örn. Bilgisayar Müh."></label>
+        </div>
+        <label>E-posta<input type="email" name="eposta" required autocomplete="email" placeholder="ornek@mail.com"></label>
+        <label>Proje fikrin / ilgi alanların<textarea name="mesaj" rows="4" required placeholder="Kısaca anlat..."></textarea></label>
+        <button type="submit" class="btn btn--red btn--block btn--lg">WhatsApp ile Gönder <svg class="ic" width="18" height="18"><use href="#i-arrow"/></svg></button>
+        <p class="apply__note" id="applyNote" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ALT BİLGİ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <img src="assets/hsd-logo.png" alt="HSD - Huawei Student Developers" class="logo logo--footer">
+        <p>Fikrini getir, birlikte geliştirelim, birlikte yarışalım.</p>
+      </div>
+      <div class="footer__cols">
+        <div>
+          <h4>Kulüp</h4>
+          <a href="#hakkimizda">Hakkımızda</a>
+          <a href="#nasil">Süreç</a>
+          <a href="#ekipler">Ekipler</a>
+        </div>
+        <div>
+          <h4>Keşfet</h4>
+          <a href="#yarismalar">Yarışmalar</a>
+          <a href="#projeler">Projeler</a>
+          <a href="#sss">SSS</a>
+        </div>
+        <div>
+          <h4>İletişim</h4>
+          <a href="tel:+905322383211">0532 238 32 11</a>
+          <a href="https://wa.me/905322383211" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="#basvuru">Başvuru formu</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© <span id="year"></span> HSD Kulübü</span>
+      <span class="mono">&lt;/&gt; web ekibi tarafından geliştirildi</span>
+    </div>
+  </footer>
+
+  <script src="script.js?v=202612180734"></script>
+</body>
+</html>
