@@ -30,6 +30,8 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+html, body { overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
 body { font-family: var(--sans); color: var(--ink); background: var(--white); line-height: 1.6; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 img { max-width: 100%; display: block; }
 a { color: inherit; text-decoration: none; }
@@ -251,7 +253,7 @@ h1 em, h2 em { font-style: normal; color: var(--red); }
 .matcher__result .muted { color: var(--ink-2); }
 
 /* Projeler */
-.filters { display: inline-flex; gap: .25rem; padding: .3rem; margin-bottom: 2rem; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; }
+.filters { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: .25rem; padding: .3rem; margin-bottom: 2rem; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; }
 .filter { font-family: inherit; font-weight: 500; font-size: .9rem; background: none; border: 0; padding: .55rem 1.2rem; border-radius: 999px; cursor: pointer; color: var(--ink-2); transition: all .2s; }
 .filter:hover { color: var(--ink); }
 .filter.is-active { background: var(--white); color: var(--ink); box-shadow: var(--shadow-sm); }
@@ -387,4 +389,25 @@ h1 em, h2 em { font-style: normal; color: var(--red); }
   .comp__arrow { grid-column: 2; }
   .footer__cols { gap: 2.5rem; }
   .chev { display: none; }
+  /* iOS'ta odaklanınca otomatik yakınlaştırmayı önlemek için 16px */
+  .apply input[type=text], .apply input[type=email], .apply textarea, .term-input input { font-size: 16px; }
+  .term-input__ps { font-size: .76rem; }
+  .team { padding: 1.6rem; }
+  .team h3 { font-size: 1.6rem; }
+  .subteam { padding: .9rem .6rem; align-items: center; text-align: center; font-size: .9rem; }
+  .float-card { padding: .6rem .8rem .6rem .6rem; }
+  .float-card__icon { width: 32px; height: 32px; }
+  .float-card strong { font-size: .82rem; }
+  .contact__actions .btn { flex: 1; }
+  .hero__cta .btn { flex: 1 1 auto; }
+}
+@media (hover: none) {
+  .terminal { transform: none; }
+  .comp:hover { padding-left: 0; padding-right: 0; background: none; }
+}
+.hero__inner > * { min-width: 0; }
+@media (max-width: 380px) {
+  h1 { font-size: 2.15rem; }
+  h2 { font-size: 1.8rem; }
+  .terminal__chips button { font-size: .7rem; padding: .28rem .55rem; }
 }

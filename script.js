@@ -75,9 +75,9 @@ const commands = {
   ],
   ekipler: () => [
     { t: "teknik/", c: "w" },
-    { t: "  ├── web/      web siteleri ve uygulamalar", c: "ok" },
-    { t: "  ├── oyun/     oyun prototipleri, game jam", c: "ok" },
-    { t: "  └── mobil/    Android & iOS uygulamaları", c: "ok" },
+    { t: "  ├── web/  web siteleri ve uygulamalar", c: "ok" },
+    { t: "  ├── oyun/ oyun prototipleri, game jam", c: "ok" },
+    { t: "  └── mobil/ Android & iOS uygulamaları", c: "ok" },
     { t: "proje/", c: "w" },
     { t: "  └── fikir analizi · takvim · rapor · sunum", c: "ok" },
     { t: "→ toplam 14 yazılımcı", c: "dim" },
